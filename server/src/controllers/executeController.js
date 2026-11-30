@@ -1,13 +1,9 @@
 import axios from "axios";
 import Execution from "../models/Execution.js";
 import Code from "../models/code.js";
+import {executionQueue, executionQueueEvents} from "../queues/executionQueue.js";
 
-const languageIds = {
-    javascript: 63, 
-    python: 71,
-    java: 62,
-    cpp:54,
-};
+const SUPPORTED_LANGUAGES = ["javascript", "python", "java", "cpp"];
 
 const sleep = (ms) => {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -36,72 +32,30 @@ const executeCode = async (req, res) => {
             });
         }
 
-        const languageId = languageIds[language];
-
-        if(!languageId){
+        if(!SUPPORTED_LANGUAGES.includes(language)) {
             return res.status(400).json({
                 message: "Unsupported programming language",
             });
         }
 
-        const submissionResponse = await axios.post(
-            `${process.env.JUDGE0_URL}/submissions?base64_encoded=false&wait=false`,
+        const job = await executionQueue.add(
+            "run-code",
             {
-                source_code: sourceCode,
-                language_id: languageId,
+                codeId,
+                userId: req.user._id,
+                language,
+                sourceCode,
                 stdin,
             },
             {
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                removeOnComplete: 100,
+                removeOnFail: 100,
             }
         );
 
-        const { token } = submissionResponse.data ;
+        const result = await job.waitUntilFinished(executionQueueEvents, 15000);
 
-        for(let attempt=0; attempt<20; attempt++){
-            await sleep(2000);
-
-            const resultResponse = await axios.get(
-                `${process.env.JUDGE0_URL}/submissions/${token}?base64_encoded=false`
-            );
-
-            const result = resultResponse.data;
-
-            if(codeId) {
-                await Execution.create({
-                    code: codeId,
-                    user: req.user._id,
-                    language,
-                    sourceCode,
-                    stdin,
-                    stdout: result.stdout || "",
-                    stderr: result.stderr || "",
-                    compileOutput: result.compile_output || "",
-                    status: result.status?.description || "Unknown",
-                    time: result.time || null,
-                    memory: result.memory || null,
-                });
-            }
-
-            if(result.status?.id === 1 || result.status?.id ===2){
-                continue;
-            }
-
-            return res.status(200).json({
-                stdout: result.stdout || "",
-                stderr: result.stderr || "",
-                compileOutput: result.compile_output || "",
-                status: result.status?.description || "Unknown",
-                memory: result.memory || null,
-                time: result.time || null,
-            });
-        }
-
-        return res.status(201).json({
-            token,
-        });
+        return res.status(200).json(result);
     }
     catch(error){
         console.error("Code Execution submission error: ", 

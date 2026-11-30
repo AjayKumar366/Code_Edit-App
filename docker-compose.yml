@@ -21,6 +21,9 @@ services:
       - JWT_SECRET="f3a9c7e2d1b4a8f6c9e0b2d7a5f8c1e4d6b7a9c3e1f0d8b5c4a7e2f9b6d0c3a1"
       - MONGO_URI=mongodb://mongo:27017/code_editor
       - REDIS_URL=redis://redis:6379
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp:/tmp
     depends_on:
       - mongo
       - redis
