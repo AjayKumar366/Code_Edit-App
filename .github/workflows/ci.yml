@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents:read
+  contents: read
 
 jobs:
   test-server:
@@ -44,3 +44,21 @@ jobs:
       
       - name: Verify Docker Compose Build
         run: docker compose build
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: docker-build-check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Deploy to AWS EC2 bia SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script:
+            cd ~/Code_Editor-App
+            git pull origin main
+            docker compose up -d --build
+            docker image prune -f
