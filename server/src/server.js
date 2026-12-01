@@ -47,8 +47,11 @@ app.get("/api/health", async (req, res) => {
     const mongoState = mongoose.connection.readyState === 1 ? "connected" : "disconnected";
     let redisState = "disconnected";
     try{
-        const queueClient = await executionQueue.client;
-        const pong = await redisConnection.ping();
+        const pong = await Promise.race([
+            redisConnection.ping(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("Redis ping timeout")), 1000))
+        ]);
+
         if(pong === "PONG") redisState = "connected";
     } catch(err) {
         console.error("Redis health check failed:", err.message);
@@ -86,4 +89,8 @@ const startServer = async () => {
     }
 };
 
-startServer();
+if (process.env.NODE_ENV !== "test") {
+    startServer();
+}
+
+export default app;
