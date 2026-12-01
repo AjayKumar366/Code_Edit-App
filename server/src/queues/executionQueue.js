@@ -3,7 +3,10 @@ import IORedis from 'ioredis';
 import { runInSandbox } from '../utils/dockerRunner.js';
 import Execution from '../models/Execution.js';
 
-const connection = new IORedis(process.env.REDIS_URL || "redis:/redis:6379",{
+const rawRedisUrl = process.env.REDIS_URL || "redis://redis:6379";
+const redisUrl = rawRedisUrl.startsWith("redis://") || rawRedisUrl.startsWith("rediss://") ? rawRedisUrl : `redis://${rawRedisUrl}`;
+
+export const connection = new IORedis(redisUrl,{
     maxRetriesPerRequest: null,
 });
 
