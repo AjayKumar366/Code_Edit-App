@@ -3,8 +3,8 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile
-    ports:
-      - "80:80"
+    expose:
+      - "80"
     depends_on:
       - server
     networks:
@@ -17,7 +17,7 @@ services:
       - ./server/.env
     environment:
       - PORT=5000
-      - CLIENT_URL=http://13.203.230.103
+      - CLIENT_URL=https://codeeditapp.duckdns.org
       - JWT_SECRET="f3a9c7e2d1b4a8f6c9e0b2d7a5f8c1e4d6b7a9c3e1f0d8b5c4a7e2f9b6d0c3a1"
       - MONGO_URI=mongodb://mongo:27017/code_editor
       - REDIS_URL=redis://redis:6379
@@ -62,9 +62,26 @@ services:
       - prometheus
     networks:
       - code-editor-network
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - client
+    networks:
+      - code-editor-network
+
 volumes:
   mongo_data:
   grafana_data:
+  caddy_data:
+  caddy_config:
 
 networks:
   code-editor-network:

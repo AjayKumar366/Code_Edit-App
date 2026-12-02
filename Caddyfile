@@ -1,0 +1,3 @@
+codeedditapp.duckdns.org {
+    reverse_proxy client:80
+}
