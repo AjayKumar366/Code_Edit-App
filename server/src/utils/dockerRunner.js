@@ -47,10 +47,14 @@ export const runInSandbox = async ({language, sourceCode, stdin =""}) => {
         "run",
         "--rm",
         "--network=none",
-        "--memory=128m",
+        "--memory=256m",
+        "--memory-swap=128m",
         "--cpus=0.5",
         "--pids-limit=64",
         "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--user=1000:1000",
         "--tmpfs",
         "/tmp:rw,exec,nosuid,size=64m",
         "-v",`${jobDir}:/workspace:rw`,
@@ -71,14 +75,25 @@ export const runInSandbox = async ({language, sourceCode, stdin =""}) => {
         const timer = setTimeout(() => {
           timedOut = true;
           child.kill("SIGKILL");
-        }, 5000);
+        }, 10000);
 
-        child.stdout.on("data", (data) => {
-          if (stdout.length < 10000) stdout += data.toString();
+        const MAX_OUTPUT_CHARS = 10000; 
+        child.stdout.on("data", (chunk) => {
+          if (stdout.length < MAX_OUTPUT_CHARS) {
+            stdout += chunk.toString();
+            if (stdout.length > MAX_OUTPUT_CHARS) {
+              stdout = stdout.slice(0, MAX_OUTPUT_CHARS) + "\n[Output truncated]";
+            }
+          }
         });
 
-        child.stderr.on("data", (data) => {
-          if (stderr.length < 10000) stderr += data.toString();
+        child.stderr.on("data", (chunk) => {
+          if (stderr.length < MAX_OUTPUT_CHARS) {
+            stderr += chunk.toString();
+            if (stderr.length > MAX_OUTPUT_CHARS) {
+              stderr = stderr.slice(0, MAX_OUTPUT_CHARS) + "\n[Error output truncated]";
+            }
+          }
         });
 
         child.on("close", (exitCode) => {
@@ -89,10 +104,10 @@ export const runInSandbox = async ({language, sourceCode, stdin =""}) => {
           if (timedOut) {
             return resolve({
               stdout,
-              stderr: "Time Limit Exceeded (5.0s)",
+              stderr: "Time Limit Exceeded (10.0s)",
               compileOutput: "",
               status: "Time Limit Exceeded",
-              time: "5.000",
+              time: "10.000",
               memory: null,
             });
           }

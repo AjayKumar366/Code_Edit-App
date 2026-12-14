@@ -89,6 +89,24 @@ const Editor = () => {
         return () => {cancelled = true; };
     }, [id, isEditing, fetchExecutionsHistory]); 
 
+    const pollExecutionResult = async (jobId) => {
+        const maxAttempts = 40;
+        for(let i=0;i<maxAttempts;i++){
+            const {data} = await api.get(`execution/status/${jobId}`);
+            
+            if(data.status === "completed") {
+                return data.result;
+            }
+
+            if(data.status === "failed") {
+                throw new Error(data.error || "Code execution failed");
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+        throw new Error("Execution timed out while waiting for worker");
+    };
+
     const handleSave = async () => {
         setMessage("");
         setError("");
@@ -169,7 +187,9 @@ const Editor = () => {
                 stdin: input,
             });
 
-            const result = response.data;
+            const result = response.data.jobId 
+                ? await pollExecutionResult(response.data.jobId)
+                : response.data;
 
             setExecutionStatus(result.status || "");
             setExecutionTime(result.time ?? null);
@@ -312,7 +332,7 @@ const Editor = () => {
                     <div className="editor-side-tabs" role="tablist" aria-label="Program panels">
                         <button className={activePanel === "input" ? "active" : ""} onClick={() => setActivePanel("input")} role="tab" aria-selected={activePanel === "input"}><span>⌨</span> Input</button>
                         <button className={activePanel === "output" ? "active" : ""} onClick={() => setActivePanel("output")} role="tab" aria-selected={activePanel === "output"}><span>›_</span> Output{executionStatus && <i className={executionStatus === "Accepted" ? "status-good" : "status-bad"} />}</button>
-                        <button className={activePanel === "history" ? "active" : ""} onClick={() => { setActivePanel("history"); if (id && executions.length === 0 && !historyLoading) fetchExecutionsHistory(); }} role="tab" aria-selected={activePanel === "history"}><span>◷</span> History</button>
+                        <button className={activePanel === "history" ? "active" : ""} onClick={() => { setActivePanel("history"); if (id && execution.length === 0 && !historyLoading) fetchExecutionsHistory(); }} role="tab" aria-selected={activePanel === "history"}><span>◷</span> History</button>
                     </div>
                     <div className="editor-side-content">
                         {activePanel === "input" && <InputConsole input={input} setInput={setInput} />}
