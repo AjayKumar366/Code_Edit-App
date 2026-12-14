@@ -48,7 +48,7 @@ export const runInSandbox = async ({language, sourceCode, stdin =""}) => {
         "--rm",
         "--network=none",
         "--memory=256m",
-        "--memory-swap=128m",
+        "--memory-swap=256m",
         "--cpus=0.5",
         "--pids-limit=64",
         "--read-only",
