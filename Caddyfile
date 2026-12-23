@@ -1,3 +1,7 @@
 codeeditapp.duckdns.org {
     reverse_proxy client:80
 }
+
+job-tracker-app.duckdns.org {
+    reverse_proxy jobtracker-client:80
+}

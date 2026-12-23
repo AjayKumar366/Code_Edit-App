@@ -70,6 +70,7 @@ services:
       - client
     networks:
       - code-editor-network
+      - proxy_net
 
 volumes:
   mongo_data:
@@ -80,3 +81,5 @@ volumes:
 networks:
   code-editor-network:
     driver: bridge
+  proxy_net:
+    external: true
