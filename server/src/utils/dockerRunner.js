@@ -18,7 +18,7 @@ const LANGUAGE_CONFIG = {
     java: {
         image: "eclipse-temurin:20-jdk-alpine",
         filename: "Main.java",
-        cmd: "javac Main.java && java Main < input.txt",
+        cmd: "javac -d /tmp Main.java && java -cp /tmp Main < input.txt",
     },
     cpp: {
         image: "cpp-sandbox:alpine",
@@ -57,7 +57,7 @@ export const runInSandbox = async ({language, sourceCode, stdin =""}) => {
         "--user=1000:1000",
         "--tmpfs",
         "/tmp:rw,exec,nosuid,size=64m",
-        "-v",`${jobDir}:/workspace:rw`,
+        "-v",`${jobDir}:/workspace:ro`,
         "-w",
         "/workspace",
         config.image,
