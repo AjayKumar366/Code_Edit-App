@@ -1,7 +1,8 @@
+import "dotenv/config";
+import dotenv from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
 import client from "prom-client";
-import dotenv from "dotenv";
 import cors from "cors";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
@@ -9,6 +10,8 @@ import codeRoutes from "./routes/codeRoutes.js";
 import executeRoutes from "./routes/executeRoutes.js"
 import executionRoutes from "./routes/executionRoutes.js";
 import {connection as redisConnection, executionQueue} from "./queues/executionQueue.js";
+import aiRoutes from "./routes/aiRoutes.js";
+import "./workers/aiAnalysisWorker.js";
 
 client.collectDefaultMetrics({prefix: "code_editor_app_"});
 
@@ -43,6 +46,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/codes", codeRoutes);
 app.use("/api/execute", executeRoutes);
 app.use("/api/execution", executionRoutes);
+app.use("/api/analyze", aiRoutes);
 app.get("/api/health", async (req, res) => {
     const mongoState = mongoose.connection.readyState === 1 ? "connected" : "disconnected";
     let redisState = "disconnected";

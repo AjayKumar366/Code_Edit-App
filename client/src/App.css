@@ -2231,3 +2231,65 @@
     gap: 10px;
   }
 }
+
+.editor-analyze-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid #6366f1;
+    background: rgba(99, 102, 241, 0.12);
+    color: #c7d2fe;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.editor-analyze-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ai-analysis-card {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: rgba(15, 23, 42, 0.6);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ai-analysis-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.ai-cache-badge {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+}
+
+.ai-fix-block pre {
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 6px;
+    background: #0f172a;
+    overflow-x: auto;
+}
+
+.ai-analysis-error {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    font-size: 13px;
+}
