@@ -2,6 +2,9 @@ codeeditapp.duckdns.org {
     handle /api/* {
         reverse_proxy server:5000
     }
+    handle /grafana* {
+        reverse_proxy grafana:3000
+    }
     handle {
         reverse_proxy client:80
     }
